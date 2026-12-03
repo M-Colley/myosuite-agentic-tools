@@ -1,0 +1,13 @@
+{
+  "name": "myosuite",
+  "version": "0.1.0",
+  "description": "Vetted operational skills and MCP introspection server for MyoSuite musculoskeletal simulation, biomechanics, and CPU/mjlab workflows.",
+  "license": "Apache-2.0",
+  "skills": "./src/myosuite_agentic_tools/skills",
+  "mcpServers": {
+    "myosuite": {
+      "command": "myosuite-mcp",
+      "args": []
+    }
+  }
+}

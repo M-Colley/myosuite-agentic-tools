@@ -1,0 +1,35 @@
+WARNING Thu Dec  3 21:50:38 2026: Attach conflict when attaching 'MyoElbow_v0.1.7', policy is 'warning'
+njmax: parent has -1 (default), child has 1000, keeping parent value
+nconmax: parent has -1 (default), child has 400, keeping parent value
+nuser_jnt: parent has -1 (default), child has 1, keeping parent value
+
+WARNING Thu Dec  3 21:50:38 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Thu Dec  3 21:51:41 2026: Attach conflict when attaching 'MyoElbow_v0.1.7', policy is 'warning'
+njmax: parent has -1 (default), child has 1000, keeping parent value
+nconmax: parent has -1 (default), child has 400, keeping parent value
+nuser_jnt: parent has -1 (default), child has 1, keeping parent value
+
+WARNING Thu Dec  3 21:51:41 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Thu Dec  3 21:51:42 2026: Attach conflict when attaching 'MyoElbow_v0.1.7', policy is 'warning'
+njmax: parent has -1 (default), child has 1000, keeping parent value
+nconmax: parent has -1 (default), child has 400, keeping parent value
+nuser_jnt: parent has -1 (default), child has 1, keeping parent value
+
+WARNING Thu Dec  3 21:51:42 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Thu Dec  3 21:52:31 2026: Attach conflict when attaching 'MyoElbow_v0.1.7', policy is 'warning'
+njmax: parent has -1 (default), child has 1000, keeping parent value
+nconmax: parent has -1 (default), child has 400, keeping parent value
+nuser_jnt: parent has -1 (default), child has 1, keeping parent value
+
+WARNING Thu Dec  3 21:52:31 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+WARNING Thu Dec  3 21:52:32 2026: Attach conflict when attaching 'MyoElbow_v0.1.7', policy is 'warning'
+njmax: parent has -1 (default), child has 1000, keeping parent value
+nconmax: parent has -1 (default), child has 400, keeping parent value
+nuser_jnt: parent has -1 (default), child has 1, keeping parent value
+
+WARNING Thu Dec  3 21:52:32 2026: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
