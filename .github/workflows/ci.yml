@@ -13,8 +13,8 @@ jobs:
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install package and dev tools
@@ -27,3 +27,25 @@ jobs:
         run: mypy src tests
       - name: Unit and MCP protocol tests
         run: pytest tests/test_config_and_skills.py tests/test_mcp_protocol.py -v
+
+  live-probes:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        myosuite: ["3.1.0", dev]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install with MyoSuite ${{ matrix.myosuite }}
+        run: |
+          if [ "${{ matrix.myosuite }}" = dev ]; then
+            spec="MyoSuite @ git+https://github.com/MyoHub/myosuite.git@dev"
+          else
+            spec="MyoSuite==${{ matrix.myosuite }}"
+          fi
+          python -m pip install -e ".[dev,myosuite]" "$spec"
+      - name: Live probe tests
+        run: pytest -v
