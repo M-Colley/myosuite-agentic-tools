@@ -154,7 +154,7 @@ def inspect_anatomy(payload: dict[str, Any]) -> dict[str, Any]:
         return True if pattern is None else bool(pattern.search(text))
 
     model, source = _compile_target_model(env_id=env_id, recipe=recipe)
-    from myosuite.core.muscle_conditions import _muscle_mask, _peak_force
+    from myosuite.core.muscle_conditions import _peak_force
 
     fmg_map: dict[str, Any] = {}
     group_defs: dict[str, Any] = {}
@@ -228,7 +228,7 @@ def inspect_anatomy(payload: dict[str, Any]) -> dict[str, Any]:
         if len(sites) >= limit:
             break
 
-    is_muscle = _muscle_mask(model)
+    is_muscle = model.actuator_gaintype == mujoco.mjtGain.mjGAIN_MUSCLE
     peak_forces = _peak_force(model)
     model_actuator_names: set[str] = set()
     actuators: list[dict[str, Any]] = []
@@ -289,7 +289,11 @@ def search_envs_and_terms(payload: dict[str, Any]) -> dict[str, Any]:
     from myosuite.core import model_recipes  # noqa: F401
     from myosuite.core.model_builder import _RECIPES, _SPEC_RECIPES
     from myosuite.core.registry import _ENV_REGISTRY
-    from myosuite.terms import catalog as term_catalog
+
+    try:
+        from myosuite.terms import catalog as term_catalog
+    except ImportError:  # MyoSuite 3.1.0 has no term catalog
+        term_catalog = None
 
     query_str = str(payload.get("query") or "").strip()
     kind = payload.get("kind")
@@ -331,7 +335,7 @@ def search_envs_and_terms(payload: dict[str, Any]) -> dict[str, Any]:
                     break
 
     terms: list[dict[str, Any]] = []
-    if kind not in ("env", "recipe"):
+    if term_catalog is not None and kind not in ("env", "recipe"):
         cat_kind = str(kind) if kind and kind not in ("all", "") else None
         entries = term_catalog.catalog(kind=cat_kind)
         if query_str:
@@ -342,6 +346,7 @@ def search_envs_and_terms(payload: dict[str, Any]) -> dict[str, Any]:
         "envs": envs,
         "recipes": recipes,
         "terms": terms,
+        "terms_available": term_catalog is not None,
         "counts": {
             "total_registered_envs": len(_ENV_REGISTRY),
             "returned_envs": len(envs),
@@ -558,7 +563,6 @@ def summarize_rollout_biomechanics(payload: dict[str, Any]) -> dict[str, Any]:
         wasted_torque,
     )
     from myosuite.core.config import EnvConfig
-    from myosuite.core.muscle_conditions import _muscle_mask
 
     env_id = str(payload["env_id"])
     steps = int(payload.get("steps", 50))
@@ -597,7 +601,7 @@ def summarize_rollout_biomechanics(payload: dict[str, Any]) -> dict[str, Any]:
     try:
         model = env.unwrapped.model
         data = env.unwrapped.data
-        is_muscle = _muscle_mask(model)
+        is_muscle = model.actuator_gaintype == mujoco.mjtGain.mjGAIN_MUSCLE
         muscle_indices = np.flatnonzero(is_muscle)
         muscle_names = [model.actuator(int(i)).name for i in muscle_indices]
         dof_names: list[str] = []
