@@ -8,10 +8,12 @@ from pathlib import Path
 import pytest
 
 from myosuite_agentic_tools.config import (
+    AgenticConfig,
     discover_myosuite_root,
     load_config,
     save_config_updates,
 )
+from myosuite_agentic_tools.runner import ProbeRunner
 from myosuite_agentic_tools.skills import (
     discover_skills,
     parse_frontmatter,
@@ -99,3 +101,19 @@ def test_discover_myosuite_root_walks_upward(tmp_path: Path) -> None:
     (repo / "myosuite" / "__init__.py").write_text("", encoding="utf-8")
     (repo / "pyproject.toml").write_text("[project]\nname='MyoSuite'\n", encoding="utf-8")
     assert discover_myosuite_root(nested) == repo.resolve()
+
+
+def test_venvs_of_one_base_python_are_different_interpreters(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for link in ("server/python", "server/python3", "other/python"):
+        (tmp_path / link).parent.mkdir(exist_ok=True)
+        try:
+            (tmp_path / link).symlink_to(sys.executable)
+        except OSError:
+            pytest.skip("symlinks are not permitted")
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "server" / "python3"))
+    same = AgenticConfig(myosuite_python=str(tmp_path / "server" / "python"))
+    other = AgenticConfig(myosuite_python=str(tmp_path / "other" / "python"))
+    assert ProbeRunner(same)._same_interpreter()
+    assert not ProbeRunner(other)._same_interpreter()
