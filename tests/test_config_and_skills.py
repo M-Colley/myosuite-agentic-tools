@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -78,6 +79,44 @@ def test_skill_availability_and_placeholder_rendering(tmp_path: Path) -> None:
     )
     assert avail["available"] is False
     assert avail["missing_prerequisites"] == ["blender"]
+
+
+def test_config_stores_absolute_executable_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exe = tmp_path / "venv" / "python.exe"
+    exe.parent.mkdir()
+    exe.write_bytes(b"")
+    exe.chmod(0o755)
+    monkeypatch.chdir(tmp_path)
+    keys = ("myosuite_python", "instanthmr_python", "blender_bin")
+    for name in ("MYOSUITE_PYTHON", "INSTANTHMR_PYTHON", "BLENDER_BIN"):
+        monkeypatch.delenv(name, raising=False)
+
+    cfg = save_config_updates(
+        dict.fromkeys(keys, os.path.join("venv", "python.exe")), config_path=tmp_path / "c.json"
+    )
+
+    for key in keys:
+        stored = getattr(cfg, key)
+        assert os.path.isabs(stored)
+        assert os.path.samefile(stored, exe)
+
+
+def test_config_keeps_the_venv_python_of_a_home_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    link = tmp_path / "venv" / "python"
+    link.parent.mkdir()
+    try:
+        link.symlink_to(sys.executable)
+    except OSError:
+        pytest.skip("symlinks are not permitted")
+    monkeypatch.delenv("MYOSUITE_PYTHON", raising=False)
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path))
+    cfg = save_config_updates({"myosuite_python": "~/venv/python"}, config_path=tmp_path / "c.json")
+    assert cfg.myosuite_python == str(link)
 
 
 def test_config_validation_rejects_bad_keys_and_paths(tmp_path: Path) -> None:
