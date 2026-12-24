@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 import gymnasium as gym
@@ -178,3 +179,38 @@ def test_mcp_stdio_isolates_native_mujoco_warnings() -> None:
     assert resp["result"]["isError"] is False
     anatomy = json.loads(resp["result"]["content"][0]["text"])
     assert anatomy["counts"]["n_muscles"] == 6
+
+
+def test_rollout_missing_checkpoint_raises_file_not_found(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="Checkpoint not found"):
+        summarize_rollout_biomechanics(
+            {"env_id": "myoElbowPose1D6MRandom-v0", "policy": str(tmp_path / "policy.zip")}
+        )
+
+
+def test_rollout_uses_the_checkpoint_policy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from myosuite import make_env
+    from myosuite.utils import checkpoint_utils
+
+    env = make_env("myoElbowPose1D6MRandom-v0")
+    action = np.full(env.action_space.shape, 0.7, dtype=np.float32)
+
+    class Model:  # the parts of a Stable-Baselines3 model that load_policy uses
+        observation_space, action_space = env.observation_space, env.action_space
+
+        def predict(self, obs: Any, deterministic: bool) -> tuple[Any, None]:
+            return action, None
+
+    monkeypatch.setattr(checkpoint_utils, "load_sb3_model", lambda path: Model())
+    checkpoint = tmp_path / "policy.zip"
+    checkpoint.touch()
+    summary = summarize_rollout_biomechanics(
+        {"env_id": "myoElbowPose1D6MRandom-v0", "policy": str(checkpoint), "steps": 5, "seed": 3}
+    )
+
+    env.reset(seed=3)
+    expected = sum(float(env.step(action)[1]) for _ in range(5))
+    env.close()
+    assert summary["mean_return"] == pytest.approx(expected, abs=1e-5)
