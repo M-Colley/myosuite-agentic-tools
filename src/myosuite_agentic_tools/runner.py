@@ -61,16 +61,19 @@ class ProbeRunner:
         env = dict(os.environ)
         env["PYTHONPATH"] = os.pathsep.join(py_paths)
 
-        proc = subprocess.run(
-            # By path: the directory of this package may be the server's site-packages.
-            [self.config.resolved_python(), probes.__file__, op_name],
-            input=json.dumps(req),
-            text=True,
-            capture_output=True,
-            env=env,
-            timeout=self.timeout_s,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                # By path: the directory of this package may be the server's site-packages.
+                [self.config.resolved_python(), probes.__file__, op_name],
+                input=json.dumps(req),
+                text=True,
+                capture_output=True,
+                env=env,
+                timeout=self.timeout_s,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ProbeExecutionError(f"{type(exc).__name__}: {exc}") from exc
 
         for line in reversed(proc.stdout.splitlines()):
             if line.startswith(probes._STDOUT_SENTINEL):

@@ -127,3 +127,19 @@ def test_probe_subprocess_ignores_packages_next_to_the_server(
     info = runner.ProbeRunner(AgenticConfig()).run("probe_environment")
 
     assert info["versions"]["mink"] != "999.0"
+
+
+def test_list_skills_survives_a_missing_interpreter(tmp_path: Path) -> None:
+    cfg_file = tmp_path / "cfg.json"
+    cfg_file.write_text(
+        json.dumps({"myosuite_python": str(tmp_path / "removed-venv" / "python")}), encoding="utf-8"
+    )
+    out = McpServer(config_path=cfg_file).call_tool("list_skills", {})
+    assert out["capabilities"]["cpu"] is False
+    assert out["skills"]
+
+
+def test_probe_timeout_raises_probe_execution_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner.ProbeRunner, "_same_interpreter", lambda self: False)
+    with pytest.raises(runner.ProbeExecutionError, match="TimeoutExpired"):
+        runner.ProbeRunner(AgenticConfig(), timeout_s=0.001).run("probe_environment")
