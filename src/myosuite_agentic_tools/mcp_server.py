@@ -153,7 +153,10 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "seed": {"type": "integer", "default": 0},
                 "policy": {
                     "type": "string",
-                    "description": "'zero', 'random', or checkpoint path.",
+                    "description": (
+                        "'zero', 'random', or checkpoint path. "
+                        "Load trusted files only: a checkpoint can run code."
+                    ),
                     "default": "zero",
                 },
                 "features": {

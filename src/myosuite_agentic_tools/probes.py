@@ -595,8 +595,7 @@ def summarize_rollout_biomechanics(payload: dict[str, Any]) -> dict[str, Any]:
     if policy_mode not in {"zero", "random"}:
         from myosuite.utils.checkpoint_utils import load_policy
 
-        loaded = load_policy(policy_mode)
-        policy_fn = loaded
+        policy_fn = load_policy(env, Path(policy_mode).expanduser(), strict=True)
 
     try:
         model = env.unwrapped.model
