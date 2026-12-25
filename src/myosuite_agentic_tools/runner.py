@@ -53,8 +53,7 @@ class ProbeRunner:
             except Exception as exc:
                 raise ProbeExecutionError(f"{type(exc).__name__}: {exc}") from exc
 
-        src_root = str(Path(__file__).resolve().parent.parent)
-        py_paths = [src_root]
+        py_paths = []
         if self.config.myosuite_root:
             py_paths.append(str(Path(self.config.myosuite_root).resolve()))
         existing_py_path = os.environ.get("PYTHONPATH")
@@ -64,15 +63,19 @@ class ProbeRunner:
         env = dict(os.environ)
         env["PYTHONPATH"] = os.pathsep.join(py_paths)
 
-        proc = subprocess.run(
-            [self.config.resolved_python(), "-m", "myosuite_agentic_tools.probes", op_name],
-            input=json.dumps(req),
-            text=True,
-            capture_output=True,
-            env=env,
-            timeout=self.timeout_s,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                # By path: the directory of this package may be the server's site-packages.
+                [self.config.resolved_python(), probes.__file__, op_name],
+                input=json.dumps(req),
+                text=True,
+                capture_output=True,
+                env=env,
+                timeout=self.timeout_s,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise ProbeExecutionError(f"{type(exc).__name__}: {exc}") from exc
 
         for line in reversed(proc.stdout.splitlines()):
             if line.startswith(probes._STDOUT_SENTINEL):

@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+from myosuite_agentic_tools import probes, runner
+from myosuite_agentic_tools.config import AgenticConfig
 from myosuite_agentic_tools.mcp_server import McpServer
 
 
@@ -104,3 +109,37 @@ def test_stdio_subprocess_newline_and_content_length_framing(tmp_path: Path) -> 
     parsed = json.loads(body.decode("utf-8"))
     assert parsed["id"] == 11
     assert parsed["result"]["isError"] is False
+
+
+def test_probe_subprocess_ignores_packages_next_to_the_server(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A regular install: the package sits in a site-packages with other distributions.
+    site = tmp_path / "site-packages"
+    package = shutil.copytree(Path(runner.__file__).parent, site / "myosuite_agentic_tools")
+    dist = site / "mink-999.0.dist-info"
+    dist.mkdir()
+    (dist / "METADATA").write_text("Name: mink\nVersion: 999.0\n", encoding="utf-8")
+    monkeypatch.setattr(runner, "__file__", str(package / "runner.py"))
+    monkeypatch.setattr(probes, "__file__", str(package / "probes.py"))
+    monkeypatch.setattr(runner.ProbeRunner, "_same_interpreter", lambda self: False)
+
+    info = runner.ProbeRunner(AgenticConfig()).run("probe_environment")
+
+    assert info["versions"]["mink"] != "999.0"
+
+
+def test_list_skills_survives_a_missing_interpreter(tmp_path: Path) -> None:
+    cfg_file = tmp_path / "cfg.json"
+    cfg_file.write_text(
+        json.dumps({"myosuite_python": str(tmp_path / "removed-venv" / "python")}), encoding="utf-8"
+    )
+    out = McpServer(config_path=cfg_file).call_tool("list_skills", {})
+    assert out["capabilities"]["cpu"] is False
+    assert out["skills"]
+
+
+def test_probe_timeout_raises_probe_execution_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner.ProbeRunner, "_same_interpreter", lambda self: False)
+    with pytest.raises(runner.ProbeExecutionError, match="TimeoutExpired"):
+        runner.ProbeRunner(AgenticConfig(), timeout_s=0.001).run("probe_environment")
