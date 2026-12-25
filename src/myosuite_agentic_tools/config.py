@@ -151,12 +151,13 @@ def save_config_updates(
                 )
             existing[key] = str(root)
         elif key in {"myosuite_python", "instanthmr_python"}:
-            exe = shutil.which(value) or str(Path(value).expanduser().resolve())
+            # abspath, not resolve(): a venv's python is a symlink to its base interpreter.
+            exe = os.path.abspath(shutil.which(value) or Path(value).expanduser())
             if not Path(exe).is_file():
                 raise ValueError(f"{key} executable not found: {value!r}")
             existing[key] = exe
         elif key == "blender_bin":
-            exe = shutil.which(value) or str(Path(value).expanduser().resolve())
+            exe = os.path.abspath(shutil.which(value) or Path(value).expanduser())
             if not Path(exe).is_file():
                 raise ValueError(f"blender_bin executable not found: {value!r}")
             existing[key] = exe
