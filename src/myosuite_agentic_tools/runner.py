@@ -26,9 +26,11 @@ class ProbeRunner:
         self.timeout_s = timeout_s
 
     def _same_interpreter(self) -> bool:
-        target = Path(self.config.resolved_python()).resolve()
-        current = Path(sys.executable).resolve()
-        return target == current
+        def identity(exe: str) -> tuple[Path, Path]:
+            # The directory counts: venvs of one base Python link to the same file.
+            return Path(exe).parent.resolve(), Path(exe).resolve()
+
+        return identity(self.config.resolved_python()) == identity(sys.executable)
 
     def run(self, op_name: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         """Execute *op_name* with *payload* and return the JSON-serializable result."""
