@@ -58,11 +58,8 @@ def test_search_envs_and_terms_catalog() -> None:
 
     feat = search_envs_and_terms({"query": "sarcopenia", "kind": "feature"})
     rwd = search_envs_and_terms({"query": "pose", "kind": "reward"})
-    if feat["terms_available"]:
-        assert any(t["name"] == "sarcopenia" for t in feat["terms"])
-        assert len(rwd["terms"]) > 0
-    else:
-        assert feat["terms"] == rwd["terms"] == []
+    assert any(t["name"] == "sarcopenia" for t in feat["terms"])
+    assert len(rwd["terms"]) > 0
 
 
 def test_validate_env_contract_passes_valid_env_and_catches_mutations(

@@ -12,7 +12,7 @@ Use this procedure before running training, retargeting, or biomechanics scripts
 
 Call the `check_environment` MCP tool (or run `myosuite-agentic check-env`). Inspect:
 - `capabilities.cpu` (`MyoSuite`, `mujoco<4`, `myo-sim`, `gymnasium`)
-- `capabilities.biomechanics` (`osqp`, `mink`)
+- `capabilities.biomechanics` (`piqp`, `mink`)
 - `capabilities.mjlab` (`torch`, `mjlab`, `mujoco-warp`)
 - `capabilities.instanthmr` (isolated perception environment)
 
