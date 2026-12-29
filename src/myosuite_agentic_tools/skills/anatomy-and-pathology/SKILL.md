@@ -1,10 +1,10 @@
 ---
 name: anatomy-and-pathology
-description: Inspect model anatomy and run sarcopenia, fatigue, motor-noise, anthropometric scaling, or push-recovery sweeps.
+description: Inspect model anatomy and run sarcopenia, fatigue, motor-noise, or anthropometric scaling sweeps.
 requires: [cpu]
 ---
 
-# Anatomical Inspection, Pathology Features & Push-Recovery Sweeps
+# Anatomical Inspection & Pathology Features
 
 Never guess joint, tendon, site, or muscle names. Always inspect the compiled `MjModel` first.
 
