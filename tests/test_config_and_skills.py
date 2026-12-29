@@ -71,7 +71,7 @@ def test_skill_availability_and_placeholder_rendering(tmp_path: Path) -> None:
     )
     assert Path(cfg.myosuite_root or "") == fake_root.resolve()
 
-    rendered = render_skill("anatomy-and-pathology", cfg)
+    rendered = render_skill("environment-setup", cfg)
     assert str(fake_root.resolve()) in rendered["content"]
     assert "<MYOSUITE_ROOT>" not in rendered["content"]
 

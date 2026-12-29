@@ -9,11 +9,11 @@ Rather than placing an LLM inside the high-frequency MuJoCo control loop, `myosu
 - **Zero runtime dependencies for the MCP server (`myosuite-mcp`):** starts immediately over stdio (newline JSON-RPC and `Content-Length` framing) and dispatches runtime probes either in-process or to a configured `MYOSUITE_PYTHON` interpreter.
 - **9 MCP tools (mirrored in the `myosuite-agentic` CLI):**
   - `get_config` / `set_config` — manage paths across separate environments (`myosuite_root`, `myosuite_python`, `instanthmr_python`, `blender_bin`).
-  - `check_environment` — verify CPU (`MyoSuite`, `mujoco`, `myo-sim`), biomechanics (`osqp`, `mink`), GPU (`mjlab`, `mujoco-warp`, CUDA), `tools/instanthmr`, and Blender, plus per-skill readiness.
+  - `check_environment` — verify CPU (`MyoSuite`, `mujoco`, `myo-sim`), biomechanics (`piqp`, `mink`), GPU (`mjlab`, `mujoco-warp`, CUDA), `tools/instanthmr`, and Blender, plus per-skill readiness.
   - `list_skills` / `read_skill` — browse and render vetted `SKILL.md` procedures with local path placeholders resolved.
   - `inspect_model_anatomy` — inspect exact bodies, joints (`exact_regex` and equality/coupling joint flags), sites, muscles, resolved peak isometric forces (`force="-1"` handled), and functional muscle groups on any `env_id` or `ModelBuilder` recipe.
-  - `search_envs_and_terms` — query registered `env_id`s, `ModelBuilder` recipes, parity-baseline coverage, and, on MyoSuite newer than 3.1.0, `myosuite.terms.catalog` (`obs`, `reward`, `action`, `event`, `termination`, `track`, `multiplayer`, `feature`).
-  - `validate_env_contract` — check the CPU env contract (`float32` unbounded observations, 5-tuple `step()`, seeded `reset(seed=...)` bit-reproducibility, `rwd_dict` keys, optional frozen parity baseline replay, and optional `mjlab` timestep parity).
+  - `search_envs_and_terms` — query registered `env_id`s, `ModelBuilder` recipes, parity-baseline coverage (source checkout only), and `myosuite.terms.catalog` (`obs`, `reward`, `action`, `event`, `termination`, `track`, `multiplayer`, `feature`).
+  - `validate_env_contract` — check the CPU env contract (`float32` unbounded observations, 5-tuple `step()`, seeded `reset(seed=...)` bit-reproducibility, `rwd_dict` keys, optional frozen parity baseline replay (source checkout only), and optional `mjlab` timestep parity).
   - `summarize_rollout_biomechanics` — run seeded CPU rollouts (with `--feature` conditions or subject scaling) and compute solve rate, `squared_activation`, `muscle_saturation`, `wasted_torque`, and per-DOF `cocontraction_index` via `myosuite.biomechanics.effort`.
 - **7 vetted `SKILL.md` procedures:**
   1. `environment-setup`

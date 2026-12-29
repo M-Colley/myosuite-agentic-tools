@@ -1,10 +1,10 @@
 ---
 name: anatomy-and-pathology
-description: Inspect model anatomy and run sarcopenia, fatigue, motor-noise, anthropometric scaling, or push-recovery sweeps.
+description: Inspect model anatomy and run sarcopenia, fatigue, motor-noise, or anthropometric scaling sweeps.
 requires: [cpu]
 ---
 
-# Anatomical Inspection, Pathology Features & Push-Recovery Sweeps
+# Anatomical Inspection & Pathology Features
 
 Never guess joint, tendon, site, or muscle names. Always inspect the compiled `MjModel` first.
 
@@ -61,12 +61,6 @@ refresh_geom_derived_fields(model, spec, body_ids)
 
 Skipping this leaves stale bounding spheres in MuJoCo >= 3.8, causing silent contact culling.
 
-## 5. Paired Push-Recovery & Effort Comparison
+## 5. Effort Comparison
 
 - Quick single-condition rollout diagnostics: call `summarize_rollout_biomechanics(env_id=..., features=["sarcopenia"], policy=...)` to compare solve rate, `squared_activation`, `muscle_saturation_fraction`, `mean_wasted_torque_nm`, and `top_cocontracting_dofs`.
-- Full paired push-recovery study with bootstrap confidence intervals:
-  ```bash
-  "<MYOSUITE_PYTHON>" "<MYOSUITE_ROOT>/scripts/eval_push_recovery.py" \
-      --config "<MYOSUITE_ROOT>/scripts/configs/walking_push_48.json" \
-      --output-dir runs/push_study
-  ```

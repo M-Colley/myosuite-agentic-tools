@@ -50,7 +50,7 @@ def probe_environment(payload: dict[str, Any]) -> dict[str, Any]:
         "mujoco": _package_version("mujoco", "mujoco"),
         "myo_sim": _package_version("myo-sim", "myo_sim"),
         "gymnasium": _package_version("gymnasium", "gymnasium"),
-        "osqp": _package_version("osqp", "osqp"),
+        "piqp": _package_version("piqp", "piqp"),
         "mink": _package_version("mink", "mink"),
         "torch": _package_version("torch", "torch"),
         "mjlab": _package_version("mjlab", "mjlab"),
@@ -74,7 +74,7 @@ def probe_environment(payload: dict[str, Any]) -> dict[str, Any]:
     cpu_ok = all(
         versions[k] is not None for k in ("myosuite", "mujoco", "myo_sim", "gymnasium")
     )
-    biomechanics_ok = cpu_ok and versions["osqp"] is not None and versions["mink"] is not None
+    biomechanics_ok = cpu_ok and versions["piqp"] is not None and versions["mink"] is not None
     mjlab_ok = (
         cpu_ok
         and versions["mjlab"] is not None
@@ -289,11 +289,7 @@ def search_envs_and_terms(payload: dict[str, Any]) -> dict[str, Any]:
     from myosuite.core import model_recipes  # noqa: F401
     from myosuite.core.model_builder import _RECIPES, _SPEC_RECIPES
     from myosuite.core.registry import _ENV_REGISTRY
-
-    try:
-        from myosuite.terms import catalog as term_catalog
-    except ImportError:  # MyoSuite 3.1.0 has no term catalog
-        term_catalog = None
+    from myosuite.terms import catalog as term_catalog
 
     query_str = str(payload.get("query") or "").strip()
     kind = payload.get("kind")
@@ -320,7 +316,12 @@ def search_envs_and_terms(payload: dict[str, Any]) -> dict[str, Any]:
                     "max_episode_steps": meta.get("max_episode_steps"),
                     "models": list(meta.get("models", ())),
                     "mjlab_task_kwargs": bool(meta.get("mjlab_task_kwargs", False)),
-                    "has_parity_baseline": (baseline_dir / f"{env_id}.pkl").is_file(),
+                    # The MyoSuite wheel has no tests, so only a checkout can tell.
+                    "has_parity_baseline": (
+                        (baseline_dir / f"{env_id}.pkl").is_file()
+                        if baseline_dir.is_dir()
+                        else None
+                    ),
                 }
             )
             if len(envs) >= limit:
@@ -335,7 +336,7 @@ def search_envs_and_terms(payload: dict[str, Any]) -> dict[str, Any]:
                     break
 
     terms: list[dict[str, Any]] = []
-    if term_catalog is not None and kind not in ("env", "recipe"):
+    if kind not in ("env", "recipe"):
         cat_kind = str(kind) if kind and kind not in ("all", "") else None
         entries = term_catalog.catalog(kind=cat_kind)
         if query_str:
@@ -346,7 +347,6 @@ def search_envs_and_terms(payload: dict[str, Any]) -> dict[str, Any]:
         "envs": envs,
         "recipes": recipes,
         "terms": terms,
-        "terms_available": term_catalog is not None,
         "counts": {
             "total_registered_envs": len(_ENV_REGISTRY),
             "returned_envs": len(envs),

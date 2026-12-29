@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        myosuite: ["3.1.0", dev]
+        myosuite: ["3.2.0", dev]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
