@@ -154,7 +154,7 @@ def inspect_anatomy(payload: dict[str, Any]) -> dict[str, Any]:
         return True if pattern is None else bool(pattern.search(text))
 
     model, source = _compile_target_model(env_id=env_id, recipe=recipe)
-    from myosuite.core.muscle_conditions import _peak_force
+    from myo_sim.physics.muscle_strength import peak_force
 
     fmg_map: dict[str, Any] = {}
     group_defs: dict[str, Any] = {}
@@ -229,7 +229,7 @@ def inspect_anatomy(payload: dict[str, Any]) -> dict[str, Any]:
             break
 
     is_muscle = model.actuator_gaintype == mujoco.mjtGain.mjGAIN_MUSCLE
-    peak_forces = _peak_force(model)
+    peak_forces = peak_force(model)
     model_actuator_names: set[str] = set()
     actuators: list[dict[str, Any]] = []
     for a in range(model.nu):
