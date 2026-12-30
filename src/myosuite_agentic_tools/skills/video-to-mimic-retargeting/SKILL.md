@@ -1,49 +1,35 @@
 ---
 name: video-to-mimic-retargeting
-description: Extract human motion from monocular video, GVHMR, or AMASS and retarget to MyoFullBody / MyoLegs for myoMimic-v0.
+description: Retarget AMASS motion capture to MyoFullBody for myoMimic-v0. Monocular video and GVHMR input are not in MyoSuite 3.2.0.
 requires: [cpu, biomechanics, checkout]
 ---
 
-# Video / Mocap to Musculoskeletal Retargeting (`myoMimic-v0`)
+# Mocap to Musculoskeletal Retargeting (`myoMimic-v0`)
 
-Convert monocular video or motion-capture datasets into kinematically fingerprinted clips compatible with `myoMimic-v0`.
+Convert AMASS motion-capture datasets into kinematically fingerprinted clips compatible with `myoMimic-v0`.
 
-## 1. Stage 1 — Monocular Video Extraction (Optional, Isolated Env)
+## 1. Video and GVHMR Input (Waiting)
 
-If starting from raw `.mp4`/`.mov` video, run `myosuite-instanthmr-extract` inside the isolated `tools/instanthmr` environment (`<INSTANTHMR_PYTHON>`):
+MyoSuite 3.2.0 has no `tools/instanthmr`, `scripts/mimic/retarget_instanthmr.py`, or `scripts/mimic/convert_gvhmr.py`. Do not call them. Monocular video input waits for [MyoSuite pull request 1003](https://github.com/MyoHub/myosuite/pull/1003). GVHMR input waits for [MyoSuite pull request 1004](https://github.com/MyoHub/myosuite/pull/1004), which stacks on 1003. Both pull requests are closed and not merged.
 
-```bash
-"<INSTANTHMR_PYTHON>" -m myosuite_instanthmr.extract \
-    --input /path/to/videos \
-    --output /path/to/instanthmr_npz
-```
+## 2. Retargeting
 
-For GVHMR captures, convert them first using:
+Retarget AMASS SMPL+H `*_poses.npz` clips onto `myofullbody` using `<MYOSUITE_PYTHON>`. The AMASS data and SMPL+H body models are not part of MyoSuite.
 
 ```bash
-"<MYOSUITE_PYTHON>" "<MYOSUITE_ROOT>/scripts/mimic/convert_gvhmr.py" --help
-```
-
-## 2. Stage 2 — Retargeting & Anthropometric Scaling
-
-Retarget InstantHMR `.npz` clips onto `myofullbody` or `myolegs` using `<MYOSUITE_PYTHON>`:
-
-```bash
-"<MYOSUITE_PYTHON>" "<MYOSUITE_ROOT>/scripts/mimic/retarget_instanthmr.py" \
-    /path/to/instanthmr_npz \
+"<MYOSUITE_PYTHON>" "<MYOSUITE_ROOT>/scripts/mimic/retarget_amass.py" \
+    /path/to/amass/KIT \
+    --body-models /path/to/amass/body_models/smplh \
     --model myofullbody \
-    --scale
+    --trim 3 \
+    --report-dir retarget_report
 ```
 
-For AMASS / SMPL+H datasets:
+`--trim 3` drops three frames at each end, as MuscleMimic's KIT clips do. Clips are written to `~/.cache/myosuite/mimic/myofullbody-<myo_sim version>/` unless `--out-root` is set.
 
-```bash
-"<MYOSUITE_PYTHON>" "<MYOSUITE_ROOT>/scripts/mimic/retarget_amass.py" --help
-```
+## 3. Inspect Diagnostics Before Training
 
-## 3. Stage 3 — Inspect Diagnostics Before Training
-
-Always inspect the generated `retarget_summary.json`, `retarget_summary.md`, and `retarget_clips.jsonl` before launching RL tracking:
-- Check long-gap rejections (`--max-gap-s`, `--on-long-gap`).
-- Verify `model_fingerprint` matches the target model (`myofullbody` or `myolegs`).
-- Check joint-limit clamping and foot-ground penetration/clearance residuals; poor retargeting causes large root residuals in downstream Inverse Dynamics / CMC and unnatural gait in `myoMimic-v0`.
+Always inspect `retarget_summary.json`, `retarget_summary.md`, and `retarget_clips.jsonl` in the report directory before launching RL tracking:
+- Check the errors and flagged clips against the thresholds listed in the summary.
+- Verify `model_fingerprint` in `retarget_clips.jsonl` matches the target model.
+- Check joint-limit violations, foot-ground penetration, and foot sliding; poor retargeting causes large root residuals in downstream Inverse Dynamics / CMC and unnatural gait in `myoMimic-v0`.

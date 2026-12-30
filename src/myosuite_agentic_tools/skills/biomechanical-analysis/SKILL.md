@@ -33,7 +33,7 @@ result = static_optimization(
 ```
 
 Key diagnostics to inspect on `result`:
-- `result.status`, `result.primal_residual`, `result.dual_residual` (OSQP convergence)
+- `result.status`, `result.primal_residual`, `result.dual_residual` (PIQP or DAQP convergence)
 - `result.reserve` — large reserve torques on actuated DOFs flag frames where muscles saturate, poses violate physiological joint ranges, or peak forces are too weak; on floating-base roots without `contact_forces=True`, reserves carry the root residual wrench.
 - For closed-loop activation dynamics and forward muscle tracking, use `myosuite.biomechanics.computed_muscle_control`.
 
