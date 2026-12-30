@@ -28,7 +28,8 @@ Keep heavy perception dependencies isolated from the core simulation environment
    ```bash
    "<MYOSUITE_PYTHON>" -m pip install -e "<MYOSUITE_ROOT>[mjlab]"
    ```
-   - `MyoSuite` pins `mujoco<4`, `mjviser<0.0.17` (newer `mjviser` pulls `mujoco-core>=4`), and `wandb>=0.22.3,<0.29.0` for `rsl_rl` compatibility. Do not override these pins.
+   - `MyoSuite` pins `mujoco<4`, `mjviser<0.0.17` (newer `mjviser` pulls `mujoco-core>=4`), and `wandb>=0.22.3,<0.29.0` for `rsl_rl` compatibility. Do not override these pins in an environment for `mjlab` or `mjx`.
+   - MuJoCo 4 is experimental in `MyoSuite` 3.2 (Python 3.11+). Use a fresh environment, and install it with `uv pip install --override`, as the [install guide](https://github.com/MyoHub/myosuite/blob/v3.2.0/docs/source/install.rst) describes. An in-place `pip` upgrade from MuJoCo 3 breaks `import mujoco`.
 3. **Monocular Video Extraction (`tools/instanthmr`):**
    Install in its own virtual environment so perception dependencies do not conflict with `mujoco<4` or `mjlab`:
    ```bash
