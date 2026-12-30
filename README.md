@@ -9,7 +9,7 @@ Rather than placing an LLM inside the high-frequency MuJoCo control loop, `myosu
 - **Zero runtime dependencies for the MCP server (`myosuite-mcp`):** starts immediately over stdio (newline JSON-RPC and `Content-Length` framing) and dispatches runtime probes either in-process or to a configured `MYOSUITE_PYTHON` interpreter.
 - **9 MCP tools (mirrored in the `myosuite-agentic` CLI):**
   - `get_config` / `set_config` — manage paths across separate environments (`myosuite_root`, `myosuite_python`, `instanthmr_python`, `blender_bin`).
-  - `check_environment` — verify CPU (`MyoSuite`, `mujoco`, `myo-sim`), biomechanics (`piqp`, `mink`), GPU (`mjlab`, `mujoco-warp`, CUDA), `tools/instanthmr`, and Blender, plus per-skill readiness.
+  - `check_environment` — verify CPU (`MyoSuite`, `mujoco`, `myo-sim`), biomechanics (`piqp`, `mink`), GPU (`mjlab`, `mujoco-warp`, CUDA), and Blender, plus per-skill readiness.
   - `list_skills` / `read_skill` — browse and render vetted `SKILL.md` procedures with local path placeholders resolved.
   - `inspect_model_anatomy` — inspect exact bodies, joints (`exact_regex` and equality/coupling joint flags), sites, muscles, resolved peak isometric forces (`force="-1"` handled), and functional muscle groups on any `env_id` or `ModelBuilder` recipe.
   - `search_envs_and_terms` — query registered `env_id`s, `ModelBuilder` recipes, parity-baseline coverage (source checkout only), and `myosuite.terms.catalog` (`obs`, `reward`, `action`, `event`, `termination`, `track`, `multiplayer`, `feature`).
@@ -19,7 +19,7 @@ Rather than placing an LLM inside the high-frequency MuJoCo control loop, `myosu
   1. `environment-setup`
   2. `anatomy-and-pathology`
   3. `author-paired-task`
-  4. `video-to-mimic-retargeting`
+  4. `video-to-mimic-retargeting` (AMASS; video and GVHMR input are waiting for MyoSuite pull requests [1003](https://github.com/MyoHub/myosuite/pull/1003) and [1004](https://github.com/MyoHub/myosuite/pull/1004))
   5. `biomechanical-analysis`
   6. `train-eval-and-parity`
   7. `blender-muscle-rendering`

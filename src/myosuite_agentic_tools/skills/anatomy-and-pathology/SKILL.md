@@ -21,20 +21,23 @@ Always instantiate environments with `myosuite.make_env` (never `gym.make`):
 ```python
 from myosuite import make_env
 from myosuite.core.config import EnvConfig
+from myosuite.utils.feature_cli import feature_spec
 
 cfg = EnvConfig(
     env_id="myoElbowPose1D6MRandom-v0",
     features=(
-        "sarcopenia",
-        "fatigue",
-        ("motor-noise", {"motor_noise": {"constant_std": 0.05}}),
+        feature_spec("sarcopenia"),
+        feature_spec("fatigue"),
+        feature_spec('motor-noise={"constant_std": 0.05}'),
     ),
 )
 env = make_env(cfg, backend="cpu")
 ```
 
-Available feature names (discoverable via `search_envs_and_terms(kind="feature")`):
-- `sarcopenia`, `fatigue`, `reafferentation`, `motor-noise`, `perturbation`.
+`feature_spec` accepts these names:
+- `sarcopenia`, `fatigue`, `reafferentation` (hand models), `motor-noise`.
+
+`search_envs_and_terms(kind="feature")` lists all feature wrappers. `features` also accepts a wrapper class, such as `PerturbationWrapper`, or a `(wrapper class, kwargs)` pair.
 
 ## 3. Subject Anthropometric Scaling
 
