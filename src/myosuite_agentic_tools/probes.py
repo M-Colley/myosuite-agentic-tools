@@ -48,6 +48,7 @@ def probe_environment(payload: dict[str, Any]) -> dict[str, Any]:
         "python": sys.version.split()[0],
         "myosuite": _package_version("MyoSuite", "myosuite"),
         "mujoco": _package_version("mujoco", "mujoco"),
+        "mujoco_core": _package_version("mujoco-core"),
         "myo_sim": _package_version("myo-sim", "myo_sim"),
         "gymnasium": _package_version("gymnasium", "gymnasium"),
         "piqp": _package_version("piqp", "piqp"),
@@ -71,7 +72,10 @@ def probe_environment(payload: dict[str, Any]) -> dict[str, Any]:
         and (Path(myosuite_root) / "myosuite" / "__init__.py").is_file()
         and (Path(myosuite_root) / "scripts").is_dir()
     )
-    cpu_ok = all(
+    mixed_mujoco = (versions["mujoco"] or "").startswith("3.") and (
+        versions["mujoco_core"] or ""
+    ).startswith("4.")
+    cpu_ok = not mixed_mujoco and all(
         versions[k] is not None for k in ("myosuite", "mujoco", "myo_sim", "gymnasium")
     )
     biomechanics_ok = cpu_ok and versions["piqp"] is not None and versions["mink"] is not None
