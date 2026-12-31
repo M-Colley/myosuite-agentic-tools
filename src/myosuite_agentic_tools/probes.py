@@ -44,18 +44,26 @@ def probe_environment(payload: dict[str, Any]) -> dict[str, Any]:
         if root_str not in sys.path:
             sys.path.insert(0, root_str)
 
+    mujoco = _package_version("mujoco", "mujoco")
+    core = _package_version("mujoco-core")
+    mixed_mujoco = (mujoco or "").startswith("3.") and (core or "").startswith("4.")
+
+    def version(dist: str, module: str) -> str | None:
+        # Importing a checkout can load the conflicting native libraries.
+        return _package_version(dist, None if mixed_mujoco else module)
+
     versions = {
         "python": sys.version.split()[0],
-        "myosuite": _package_version("MyoSuite", "myosuite"),
-        "mujoco": _package_version("mujoco", "mujoco"),
-        "mujoco_core": _package_version("mujoco-core"),
-        "myo_sim": _package_version("myo-sim", "myo_sim"),
-        "gymnasium": _package_version("gymnasium", "gymnasium"),
-        "piqp": _package_version("piqp", "piqp"),
-        "mink": _package_version("mink", "mink"),
-        "torch": _package_version("torch", "torch"),
-        "mjlab": _package_version("mjlab", "mjlab"),
-        "mujoco_warp": _package_version("mujoco-warp", "mujoco_warp"),
+        "myosuite": version("MyoSuite", "myosuite"),
+        "mujoco": mujoco,
+        "mujoco_core": core,
+        "myo_sim": version("myo-sim", "myo_sim"),
+        "gymnasium": version("gymnasium", "gymnasium"),
+        "piqp": version("piqp", "piqp"),
+        "mink": version("mink", "mink"),
+        "torch": version("torch", "torch"),
+        "mjlab": version("mjlab", "mjlab"),
+        "mujoco_warp": version("mujoco-warp", "mujoco_warp"),
     }
 
     cuda_available = False
@@ -72,9 +80,6 @@ def probe_environment(payload: dict[str, Any]) -> dict[str, Any]:
         and (Path(myosuite_root) / "myosuite" / "__init__.py").is_file()
         and (Path(myosuite_root) / "scripts").is_dir()
     )
-    mixed_mujoco = (versions["mujoco"] or "").startswith("3.") and (
-        versions["mujoco_core"] or ""
-    ).startswith("4.")
     cpu_ok = not mixed_mujoco and all(
         versions[k] is not None for k in ("myosuite", "mujoco", "myo_sim", "gymnasium")
     )
